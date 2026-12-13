@@ -61,7 +61,7 @@ def get_chat_model():
             raise RuntimeError(
                 "langchain-google-genai is not installed. Add it to requirements or set EMBEDDING_PROVIDER=LOCAL."
             )
-        chat_model = os.getenv("GOOGLE_CHAT_MODEL", "gemini-2.5-flash")
+        chat_model = os.getenv("GOOGLE_CHAT_MODEL", "gemini-3.8-flash")
         if not chat_model.startswith("models/"):
             chat_model = f"models/{chat_model}"
         if not os.getenv("GOOGLE_API_KEY"):
