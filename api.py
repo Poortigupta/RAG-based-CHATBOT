@@ -1,16 +1,16 @@
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, Request
 from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 import os
 from dotenv import load_dotenv
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 # Reuse existing pipeline pieces
 from loader import load_documents, split_text, save_to_chroma, CHROMA_PATH, DATA_PATH
 from langchain_chroma import Chroma
-from rag_core import query_rag
+from rag_core import ChatModelInvocationError, query_rag
 
 
 """API uses rag_core.query_rag for retrieval and answering."""
@@ -68,6 +68,14 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="RAG Chatbot API", version="1.0.0", lifespan=lifespan)
 
+
+@app.exception_handler(ChatModelInvocationError)
+async def handle_chat_model_invocation_error(
+    request: Request, exc: ChatModelInvocationError
+) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
+
+
 # CORS for easy testing
 app.add_middleware(
     CORSMiddleware,
@@ -100,6 +108,7 @@ def health() -> Dict[str, Any]:
     return {
         "status": "ok",
         "provider": provider,
+        "chat_model": os.getenv("GOOGLE_CHAT_MODEL", "gemini-3.5-flash-lite"),
         "persist_directory": os.path.abspath(CHROMA_PATH),
         "data_path": os.path.abspath(DATA_PATH),
         "vectors": stats.get("vector_count"),

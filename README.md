@@ -48,7 +48,7 @@ EMBEDDING_PROVIDER=GOOGLE
 # Google AI API Configuration (if using GOOGLE provider)
 GOOGLE_API_KEY=your_google_api_key_here
 GOOGLE_EMBEDDING_MODEL=text-embedding-004
-GOOGLE_CHAT_MODEL=gemini-2.5-flash
+GOOGLE_CHAT_MODEL=gemini-3.5-flash-lite
 
 # OpenAI API Configuration (if using OPENAI provider)
 OPENAI_API_KEY=your_openai_api_key_here
@@ -97,7 +97,11 @@ Example:
 python query_data.py "What is the main topic of the document?"
 ```
 
-### 3. Compare Embeddings (Optional)
+### 3. Run the API
+
+Start the API with `uvicorn api:app --reload`, then open `http://127.0.0.1:8000/docs` to try its endpoints. The `/health` response includes the configured Google chat model. Chat model invocation failures return HTTP 502 with a JSON `detail`; frontend clients should check the HTTP status before treating a query as successful.
+
+### 4. Compare Embeddings (Optional)
 
 Test embedding similarity between words:
 
@@ -128,7 +132,7 @@ RAG-based-CHATBOT/
 | `RETRIEVAL_K` | Number of documents to retrieve | 8 |
 | `RELEVANCE_THRESHOLD` | Minimum relevance score | 0.3 |
 | `GOOGLE_EMBEDDING_MODEL` | Google embedding model | text-embedding-004 |
-| `GOOGLE_CHAT_MODEL` | Google chat model | gemini-2.5-flash |
+| `GOOGLE_CHAT_MODEL` | Google chat model | gemini-3.5-flash-lite |
 | `EMBEDDING_MODEL` | OpenAI embedding model | text-embedding-3-small |
 | `HF_EMBEDDING_MODEL` | Hugging Face model | sentence-transformers/all-MiniLM-L6-v2 |
 

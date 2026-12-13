@@ -27,6 +27,10 @@ Answer the question based on the above context: {question}
 """
 
 
+class ChatModelInvocationError(RuntimeError):
+    """Raised when the configured chat model cannot generate a response."""
+
+
 def get_embedding_function():
     provider = os.getenv("EMBEDDING_PROVIDER", "GOOGLE").upper()
     if provider == "OPENAI":
@@ -61,7 +65,7 @@ def get_chat_model():
             raise RuntimeError(
                 "langchain-google-genai is not installed. Add it to requirements or set EMBEDDING_PROVIDER=LOCAL."
             )
-        chat_model = os.getenv("GOOGLE_CHAT_MODEL", "gemini-3.8-flash")
+        chat_model = os.getenv("GOOGLE_CHAT_MODEL", "gemini-3.5-flash-lite")
         if not chat_model.startswith("models/"):
             chat_model = f"models/{chat_model}"
         if not os.getenv("GOOGLE_API_KEY"):
@@ -113,7 +117,7 @@ def answer_with_model(context_text: str, question: str) -> str:
             return content
         return str(content)
     except Exception as e:
-        return f"Chat model invocation failed: {e}"
+        raise ChatModelInvocationError(f"Chat model invocation failed: {e}") from e
 
 
 def query_rag(
